@@ -48,6 +48,11 @@
 	};
 };
 
+/* The HSIC host is disabled; do not probe its unused generic PHY. */
+&usbphynop1 {
+	status = "disabled";
+};
+
 /* the USB-A socket, as a host port */
 &usbotg2 {
 	vbus-supply = <&reg_usb_otg2_vbus>;
