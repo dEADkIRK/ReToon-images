@@ -33,6 +33,14 @@ below.
 | `/mnt/data/toon-os/config/update.conf` | `auto=off`: ReToon does not look for updates by itself |
 | `toon-sound`, `toon-wifi` | sound and WiFi |
 
+## 1.129
+
+- **Info: a new setting `hide_login` in `web.conf`:** `1` when the user does
+  not want the web interface's password on the screen. Do you show that
+  password or a QR code that logs in, then leave them out as well.
+- **Info: the learned heating rate can go down by itself** with OpenTherm,
+  when it was too high. Nothing changes in the topics or in `thermostat.json`.
+
 ## 1.128
 
 - **Action: `retoon/voc` has a new `state`, `no_reading`:** the gas sensor has

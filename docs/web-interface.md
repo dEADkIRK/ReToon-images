@@ -10,6 +10,11 @@ same screen of the Toon and under System, Security, to compare with what the bro
 shows. `http://` only sends the browser on to `https://`; plain http can be
 allowed again under System, Security.
 
+To keep the password from others in the house, hide it on the Toon's screen
+under System, Security; the QR code that logs in goes with it. If you forget
+a hidden password, log in over SSH: it is in
+`/mnt/data/toon-os/config/web.conf`.
+
 The page is in Dutch or English: the selector at the top right. It is the
 Toon's own setting (`config/language`, Dutch unless it says `lang=en`), so
 the Toon's screen switches with it; the screen program restarts for that.
@@ -162,7 +167,7 @@ Where the settings are kept:
 | MQTT broker | `config/mqtt.conf` |
 | The Toon's own broker open to the network, with its user name and password | `config/broker.conf` |
 | Your own MQTT values (topics that do not announce themselves) | `config/mqtt-topics.json` |
-| Plain http next to https | `config/web.conf` |
+| Plain http next to https; the password and QR code hidden on the Toon (`hide_login=1`) | `config/web.conf` |
 | Touch calibration (Screen tab: four crosses on the Toon's screen, kept only after tapping Keep; or back to the standard one) | `config/touch.conf` |
 | Normal brightness, dimming; back to the home page; sliding pages | `config/ui.conf` |
 | Pages, their cards and places, the dimmed home page | `config/dashboard.json` |
@@ -175,6 +180,22 @@ Where the settings are kept:
 | Language of the page and the screen | `config/language` |
 
 WiFi is the one thing set on the Toon itself.
+
+**When the screen does not respond any more (Toon 2).** Hold the reset button
+for about 6 seconds: the Toon restarts, also when nothing else works. Let go
+as soon as the screen goes dark. A button that is still held when the Toon
+starts opens its recovery instead of ReToon, and that offers a factory
+restore: do not accept that, but restart the Toon once more. The button
+restarts without shutting down first, so while the Toon still responds,
+restart it from the web interface instead. Do not use it during an update.
+
+**Logging in over SSH.** From a terminal on your computer:
+`ssh root@toon-<id>.local`, with the name or address from the Toon's info
+screen (tap the Home Assistant or MQTT icon). The password is `toon` until
+you change it under System, Security, "Password for SSH (user root)". It is
+not the web interface's password: that one is for the user `admin`, and
+changing one does not change the other. The password on the info screen is
+the web interface's.
 
 **Logging in over SSH with a key.** Put the public key in
 `/root/.ssh/authorized_keys` as usual; options such as `command="..."` work.

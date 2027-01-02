@@ -38,6 +38,15 @@ on the Thermostat tab.
   the flow rule; a long stretch leaves out its first 10 minutes; start value
   0.001 until three exist; with the water the boiler reports, or the water asked for while that is still on its way up to it), *loss* over hours of rest from 90 minutes after
   the last heat, and only when the room cools (sun does not count).
+  With the flow rule, a stretch in which the room rose less than 0.1 °C does
+  not count for *factor*. When *factor* goes down, *offset* moves along, so
+  the water asked for at the target stays the same. And a *factor* that is
+  too high never asks for the maximum, so it would never be measured again:
+  after two days of heating without a measurement (more when it rests at
+  night), with an offset below −0.4, it goes down by a tenth, and again until
+  there is something to measure. An afternoon in which something else warms
+  the room (offset between −0.4 and −0.2) does not count, but does not start
+  the two days again either.
 - **Heat loss by the outside temperature.** A house loses heat in proportion
   to the difference with outside: `loss = −k × (T − outside)`. When an
   outside temperature is known (OpenTherm, or the sensor chosen for it), *k*
