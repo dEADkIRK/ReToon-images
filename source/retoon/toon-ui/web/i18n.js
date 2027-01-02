@@ -11,6 +11,12 @@ try { LANG = localStorage.lang || 'nl'; } catch (e) { /* private window */ }
 document.documentElement.lang = LANG;
 
 const NL = {
+  'Data storage (/mnt/data)': 'Gegevensopslag (/mnt/data)',
+  '{0} MiB free, {1}% used': '{0} MiB vrij, {1}% gebruikt',
+  'Web access': 'Webtoegang',
+  'Hide the password and login QR code on the info screen': 'Wachtwoord en inlog-QR-code op het infoscherm verbergen',
+  'If you forget a hidden password, you need SSH (user root) to get it back: it is in /mnt/data/toon-os/config/web.conf.':
+    'Vergeet je een verborgen wachtwoord, dan heb je SSH (gebruiker root) nodig om het terug te vinden: het staat in /mnt/data/toon-os/config/web.conf.',
   'Backup': 'Back-up', 'Download a backup': 'Back-up downloaden', 'Restore a backup…': 'Back-up terugzetten…',
   'Every setting of this ReToon in one file: pages, WiFi, Home Assistant, MQTT, the thermostat and the installed apps. Keep it safe: the passwords are in it. Not in it are the graphs, and programs that an app brought (install that app again).':
     'Alle instellingen van deze ReToon in één bestand: pagina\'s, WiFi, Home Assistant, MQTT, de thermostaat en de geïnstalleerde apps. Bewaar het veilig: de wachtwoorden staan erin. Niet erin staan de grafieken, en programma\'s die een app meebracht (installeer die app opnieuw).',
@@ -355,7 +361,7 @@ const NL = {
   'Language': 'Taal', 'Language of this page and of the ReToon\'s screen. The screen restarts in the new language.':
     'Taal van deze pagina en van het scherm van de ReToon. Het scherm herstart in de nieuwe taal.',
   'Security': 'Beveiliging', 'Login for this web interface': 'Inloggen op deze webinterface', 'New password': 'Nieuw wachtwoord', 'New password again': 'Nieuw wachtwoord nogmaals',
-  'Change password': 'Wachtwoord wijzigen', 'The password is also shown on the ReToon itself (tap the Home Assistant icon).': 'Het wachtwoord staat ook op de ReToon zelf (tik op het Home Assistant-pictogram).',
+  'Change password': 'Wachtwoord wijzigen', 'The password is also shown on the ReToon itself (tap the Home Assistant icon), unless you hide it below.': 'Het wachtwoord staat ook op de ReToon zelf (tik op het Home Assistant-pictogram), tenzij je het hieronder verbergt.',
   'Password for SSH (user root)': 'Wachtwoord voor SSH (gebruiker root)',
   'It cannot be read back: if you lose it, the only way to get in again is "Factory defaults" below.': 'Het is niet terug te lezen: ben je het kwijt, dan kom je alleen weer binnen via "Fabrieksinstellingen" hieronder.',
   'You have set your own password.': 'Je hebt een eigen wachtwoord ingesteld.', 'The password is still the standard one, "toon".': 'Het wachtwoord is nog het standaardwachtwoord, "toon".',

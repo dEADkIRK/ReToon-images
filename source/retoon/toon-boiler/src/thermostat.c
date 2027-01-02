@@ -87,6 +87,18 @@
  *    is still on its way up to what was asked (20 minutes and more, with a
  *    lot of water in the system) the water asked for counts: the rule asks
  *    for a flow and expects the warmth of a boiler like this one for it.
+ *    With the flow rule, a stretch in which the room hardly rose
+ *    (RISE_MIN) says nothing about the factor and does not count.
+ *  - The offset belongs to the factor it was learned with. When the factor
+ *    goes down, the offset moves along, so the water asked for at the target
+ *    stays the same: with the old offset the rule would ask for the maximum
+ *    in a room that is warm already, in short bursts that measure far too
+ *    low, and stay there.
+ *  - A factor that is too high never asks for the maximum, so it would never
+ *    be measured again. After two days of heating (more when it
+ *    rests at night) without a measurement, with a large offset making up
+ *    for it, the measured factors go down by a tenth, and again until there
+ *    is something to measure.
  *  - With an outside temperature, the loss also follows it: a house loses
  *    heat in proportion to the difference with outside, loss = -k * (T -
  *    outside). k (per minute per degree) is measured in the same hours of
@@ -218,6 +230,11 @@
 #define LOSS_MAX	-0.0001
 #define OFFSET_MIN	-1.5
 #define OFFSET_EVERY	240	/* minutes */
+#define RISE_MIN	0.1	/* degrees the room has to rise for a factor measurement (flow rule) */
+#define UNMEASURED_MAX	12	/* offset updates without one: the factor goes down a little */
+#define UNMEASURED_STEP	4	/* ... and again after this many more */
+#define UNMEASURED_NONE	-0.2	/* an offset above this: nothing to make up for, count again */
+#define UNMEASURED_OFF	-0.4	/* ... only with an offset below this */
 #define HIST		60	/* minutes of history */
 #define N_MEAS		8
 #define AUTO_MINUTES	30	/* past the limit this long: heat <-> cool */
@@ -504,6 +521,7 @@ static int meas_n;
 static int rest_minutes;		/* minutes in a row at the minimum */
 static double meas[N_MEAS];		/* measured factors, newest first */
 static int n_meas;
+static int unmeasured;		/* offset updates without a new factor, see every_minute */
 static double loss3[3];			/* the last three measured losses */
 static int n_loss;
 static double kloss, k3[3];		/* loss per degree to outside, the last three */
@@ -1253,6 +1271,18 @@ static int cmp_double(const void *a, const void *b)
 	return d < 0 ? -1 : d > 0;
 }
 
+/* a new factor: the water asked for at the target stays as it was (that is
+   what the offset was learned for), so the offset takes the difference */
+static void set_factor(double f)
+{
+	double c = max_rate / 60, need = -loss_at(th.eff_target);
+
+	if (th.by_flow && f < th.factor)
+		th.offset = clampd((need - f / th.factor * (need - th.offset * c)) / c,
+				   OFFSET_MIN, OFFSET_MAX);
+	th.factor = f;
+}
+
 /* the factor in use: the start value until three stretches were measured */
 static void choose_factor(void)
 {
@@ -1271,7 +1301,7 @@ static void choose_factor(void)
 	}
 	for (int i = lo; i < hi; i++)
 		sum += v[i];
-	th.factor = clampd(sum / (hi - lo), 0.0001, 0.05);
+	set_factor(clampd(sum / (hi - lo), 0.0001, 0.05));
 }
 
 /*
@@ -1343,12 +1373,13 @@ static void every_minute(time_t now, double room, double out, double asked, doub
 			double f = fo - (t0 + t1) / 2 < 5 ? 0 :
 				   ((t1 - t0) - n * loss_at((t0 + t1) / 2)) / (fo - (t0 + t1) / 2) / n;
 
-			if (f >= 0.0001 && f <= 0.05) {
+			if (f >= 0.0001 && f <= 0.05 && (!th.by_flow || t1 - t0 >= RISE_MIN)) {
 				memmove(meas + 1, meas, sizeof(meas) - sizeof(meas[0]));
 				meas[0] = f;
 				if (n_meas < N_MEAS)
 					n_meas++;
 				choose_factor();
+				unmeasured = 0;
 				save_at = now;
 				/* measured again at the peak, if this was the whole burst */
 				pend_n = full_minutes < h_n ? full_minutes : -1;
@@ -1467,8 +1498,24 @@ static void every_minute(time_t now, double room, double out, double asked, doub
 		off_n++;
 	}
 	if (minutes % OFFSET_EVERY == 0) {
-		if (off_n > 60)
+		if (off_n > 60) {
 			th.offset = clampd(th.offset + off_sum / off_n, OFFSET_MIN, OFFSET_MAX);
+			/* the offset makes up for a lot of water and nothing was measured
+			   for days: with a factor this high the rule never asks for the
+			   maximum, so it would stay. A little lower each time, until
+			   there is something to measure or the offset is small. */
+			if (!th.by_flow || th.offset > UNMEASURED_NONE || n_meas < 3) {
+				unmeasured = 0;
+			} else if (th.offset > UNMEASURED_OFF) {
+				;	/* a sunny afternoon or a stove: the count waits */
+			} else if (++unmeasured >= UNMEASURED_MAX) {
+				for (int i = 0; i < n_meas; i++)
+					meas[i] *= 0.9;
+				choose_factor();
+				unmeasured -= UNMEASURED_STEP;
+				save_at = now;
+			}
+		}
 		off_sum = 0;
 		off_n = 0;
 	}

@@ -1283,6 +1283,7 @@ async function loadSettings() {
   $('#rootpw-state').textContent = s.root_pw_own ? 'You have set your own password.' : 'The password is still the standard one, "toon".';
   const web = $('#f-web');
   web.http.checked = s.web_http === 'on';
+  web.hide_login.checked = s.web_hide_login === '1';
   $('#web-fp').textContent = s.web_fingerprint ? T`Certificate fingerprint (SHA-256): ${s.web_fingerprint}` :
     'No certificate could be made, so https is off.';
   mq.host.value = s.mqtt_host; mq.port.value = s.mqtt_port; mq.username.value = s.mqtt_username;
@@ -2145,7 +2146,7 @@ $('#f-boot').onsubmit = async ev => {
 $('#f-web').onsubmit = async ev => {
   ev.preventDefault();
   try {
-    await api('settings/web', lines({ http: ev.target.http.checked ? 'on' : 'redirect' }));
+    await api('settings/web', lines({ http: ev.target.http.checked ? 'on' : 'redirect', hide_login: ev.target.hide_login.checked ? 1 : 0 }));
     say('Saved. The web interface restarts.', 'ok');
   } catch (e) { fail(e); }
 };
@@ -2299,6 +2300,7 @@ async function loadStatus() {
   const rows = [['ReToon', s.version || 'own build'], ['Name', s.hostname], ['Address', s.ip], ['WiFi signal', s.wifi_signal ? `${s.wifi_signal} dBm` : '-'],
     ['Home Assistant', s.ha || '-'], ['MQTT', s.mqtt || '-'], ['Installation', s.boiler_link === 'ok' ? `${s.boiler_mode} — ${s.boiler_message}` : (s.boiler_message || 'not found')],
     ['Room', `${s.temperature} °C` + (s.humidity ? `, ${s.humidity} %` : '')], ['Running for', T`${Math.floor(s.uptime / 3600)} h ${Math.floor(s.uptime % 3600 / 60)} min`],
+    ['Data storage (/mnt/data)', s.data_free_mib == null || s.data_used_pct == null ? '-' : T`${s.data_free_mib.toFixed(0)} MiB free, ${s.data_used_pct.toFixed(1)}% used`],
     ['System', s.system]];
   if (s.m4) rows.splice(rows.length - 2, 0, ['Co-processor', s.m4]);
   $('#status').replaceChildren(...rows.map(([k, v]) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: v }))));
